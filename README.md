@@ -14,7 +14,7 @@
 
 ## Стек
 
-Java 21, Spring Boot, Maven, PostgreSQL, Flyway, Testcontainers.
+Java 21, Spring Boot, Spring Data JPA, Maven, PostgreSQL, Flyway, Testcontainers.
 
 ## Запуск
 
@@ -26,6 +26,12 @@ docker compose up -d --wait
 ```
 
 Приложение слушает порт 8080, PostgreSQL из Compose доступен на `localhost:5433`. Миграции применяются при старте.
+
+Чтобы видеть в логах SQL от Hibernate, включи профиль `local`:
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+```
 
 Подключение к другой базе задают переменные `DB_URL`, `DB_USERNAME` и `DB_PASSWORD`.
 
