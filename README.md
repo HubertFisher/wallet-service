@@ -9,3 +9,5 @@
 ## Документация
 
 - [Требования к MVP](docs/requirements.md)
+- [Схема БД](docs/database.md)
+- [Контракт API](docs/api.md)
