@@ -1,0 +1,23 @@
+name: wallet-service
+
+services:
+  postgres:
+    image: postgres:17.10-alpine
+    environment:
+      # Только для локальной разработки
+      POSTGRES_DB: wallet
+      POSTGRES_USER: wallet
+      POSTGRES_PASSWORD: wallet
+    ports:
+      # 5433, чтобы не конфликтовать с другим PostgreSQL на 5432
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wallet -d wallet"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:

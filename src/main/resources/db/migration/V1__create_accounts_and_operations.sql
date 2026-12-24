@@ -1,0 +1,34 @@
+CREATE TABLE accounts (
+    id         UUID           PRIMARY KEY,
+    client_id  UUID           NOT NULL,
+    balance    NUMERIC(19, 2) NOT NULL DEFAULT 0,
+    status     VARCHAR(20)    NOT NULL DEFAULT 'ACTIVE',
+    created_at TIMESTAMPTZ    NOT NULL DEFAULT now(),
+
+    CONSTRAINT chk_accounts_balance CHECK (balance >= 0),
+    CONSTRAINT chk_accounts_status  CHECK (status IN ('ACTIVE', 'BLOCKED'))
+);
+
+CREATE INDEX idx_accounts_client_id ON accounts (client_id);
+
+CREATE TABLE operations (
+    id              UUID           PRIMARY KEY,
+    client_id       UUID           NOT NULL,
+    idempotency_key VARCHAR(100)   NOT NULL,
+    type            VARCHAR(20)    NOT NULL,
+    from_account_id UUID           REFERENCES accounts (id),
+    to_account_id   UUID           NOT NULL REFERENCES accounts (id),
+    amount          NUMERIC(19, 2) NOT NULL,
+    created_at      TIMESTAMPTZ    NOT NULL DEFAULT now(),
+
+    CONSTRAINT uq_operations_client_key UNIQUE (client_id, idempotency_key),
+    CONSTRAINT chk_operations_type CHECK (
+        (type = 'DEPOSIT'  AND from_account_id IS NULL)
+     OR (type = 'TRANSFER' AND from_account_id IS NOT NULL)
+    ),
+    CONSTRAINT chk_operations_amount CHECK (amount >= 1.00 AND amount <= 1000000.00),
+    CONSTRAINT chk_operations_different_accounts CHECK (from_account_id <> to_account_id)
+);
+
+CREATE INDEX idx_operations_from ON operations (from_account_id, created_at DESC);
+CREATE INDEX idx_operations_to   ON operations (to_account_id, created_at DESC);
