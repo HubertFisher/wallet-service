@@ -1,0 +1,22 @@
+# Maven
+target/
+
+# Gradle
+.gradle/
+build/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Java
+*.class
+*.log
+hs_err_pid*
+
+# Локальные секреты
+.env
+
+# macOS
+.DS_Store
