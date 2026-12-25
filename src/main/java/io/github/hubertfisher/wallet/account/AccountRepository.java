@@ -1,9 +1,11 @@
 package io.github.hubertfisher.wallet.account;
 
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 public interface AccountRepository extends JpaRepository<Account, UUID> {
@@ -20,4 +22,9 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
      */
     @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(:clientId, 0))", nativeQuery = true)
     int lockAccountOpening(String clientId);
+
+    /** Returns the client's account and holds a row lock on it until the current transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from Account a where a.id = :id and a.clientId = :clientId")
+    Optional<Account> findForUpdate(UUID id, UUID clientId);
 }
