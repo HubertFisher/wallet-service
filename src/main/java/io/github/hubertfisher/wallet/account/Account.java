@@ -50,6 +50,10 @@ public class Account {
         return new Account(clientId);
     }
 
+    public void deposit(BigDecimal amount) {
+        balance = balance.add(amount);
+    }
+
     public UUID getId() {
         return id;
     }
