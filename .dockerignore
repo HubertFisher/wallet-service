@@ -1,0 +1,6 @@
+# Only the files needed for the build are sent to Docker
+*
+!.mvn
+!mvnw
+!pom.xml
+!src/main
