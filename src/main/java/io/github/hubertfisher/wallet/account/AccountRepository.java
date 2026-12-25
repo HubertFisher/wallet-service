@@ -15,8 +15,8 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
     long countByClientId(UUID clientId);
 
     /**
-     * Блокирует открытие счетов для одного клиента до конца текущей транзакции.
-     * Второй запрос того же клиента ждёт здесь, запросы других клиентов не ждут.
+     * Serializes account opening per client by acquiring an advisory lock that is held until the
+     * current transaction ends. Row locks do not help here: a new client has no rows to lock.
      */
     @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(:clientId, 0))", nativeQuery = true)
     int lockAccountOpening(String clientId);

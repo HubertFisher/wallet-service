@@ -15,7 +15,7 @@ out/
 *.log
 hs_err_pid*
 
-# Локальные секреты
+# Local secrets
 .env
 
 # macOS

@@ -15,7 +15,7 @@ import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-/** Приводит все ошибки к формату Problem Details с полем {@code code}. */
+/** Converts exceptions to RFC 9457 problem details extended with a machine-readable {@code code}. */
 @RestControllerAdvice
 class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -28,11 +28,10 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ProblemDetail handleUnexpected(Exception ex, HttpServletRequest request) {
-        log.error("Непредвиденная ошибка", ex);
+        log.error("Unhandled exception", ex);
         return problem(ErrorCode.INTERNAL_ERROR, request);
     }
 
-    /** Сюда приходят ошибки самого Spring MVC: неверный JSON, валидация, неизвестный путь. */
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
@@ -41,12 +40,14 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         if (status.isSameCodeAs(HttpStatus.BAD_REQUEST)) {
             problem = problem(ErrorCode.VALIDATION_ERROR, servletRequest);
         } else if (status.is5xxServerError()) {
-            log.error("Ошибка обработки запроса", ex);
+            log.error("Failed to process request", ex);
             problem = problem(ErrorCode.INTERNAL_ERROR, servletRequest);
         } else {
-            problem = problem(ProblemDetail.forStatus(status), HttpStatus.valueOf(status.value()).name(), servletRequest);
+            var code = HttpStatus.valueOf(status.value()).name();
+            problem = problem(ProblemDetail.forStatus(status), code, servletRequest);
         }
-        return super.handleExceptionInternal(ex, problem, headers, HttpStatusCode.valueOf(problem.getStatus()), request);
+        var responseStatus = HttpStatusCode.valueOf(problem.getStatus());
+        return super.handleExceptionInternal(ex, problem, headers, responseStatus, request);
     }
 
     private static ProblemDetail problem(ErrorCode code, HttpServletRequest request) {
@@ -54,7 +55,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private static ProblemDetail problem(ProblemDetail problem, String code, HttpServletRequest request) {
-        // Контракт обещает type и instance, поэтому задаём их явно
+        // Spring omits type and instance unless set, but the API contract requires them
         problem.setType(URI.create("about:blank"));
         problem.setInstance(URI.create(request.getRequestURI()));
         problem.setProperty("code", code);

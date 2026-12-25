@@ -4,12 +4,12 @@ services:
   postgres:
     image: postgres:17.10-alpine
     environment:
-      # Только для локальной разработки
+      # Local development only
       POSTGRES_DB: wallet
       POSTGRES_USER: wallet
       POSTGRES_PASSWORD: wallet
     ports:
-      # 5433, чтобы не конфликтовать с другим PostgreSQL на 5432
+      # 5433 avoids a conflict with a local PostgreSQL on the default port
       - "127.0.0.1:5433:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data

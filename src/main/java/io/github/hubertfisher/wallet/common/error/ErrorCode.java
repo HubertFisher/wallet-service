@@ -2,7 +2,7 @@ package io.github.hubertfisher.wallet.common.error;
 
 import org.springframework.http.HttpStatus;
 
-/** Коды ошибок из docs/api.md. */
+/** Error codes of the public API, see {@code docs/api.md}. */
 public enum ErrorCode {
 
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Запрос содержит неверные данные"),
