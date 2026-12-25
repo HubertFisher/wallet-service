@@ -7,15 +7,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import io.github.hubertfisher.wallet.ConcurrentTasks;
 import io.github.hubertfisher.wallet.PostgresTestConfiguration;
 import io.github.hubertfisher.wallet.common.error.ApiException;
 import io.github.hubertfisher.wallet.common.error.ErrorCode;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -107,29 +105,9 @@ class AccountApiTests {
         accountService.open(clientId);
         accountService.open(clientId);
 
-        int requests = 8;
-        var ready = new CountDownLatch(requests);
-        var start = new CountDownLatch(1);
-        List<Future<Boolean>> results = new ArrayList<>();
-        try (var executor = Executors.newFixedThreadPool(requests)) {
-            for (int i = 0; i < requests; i++) {
-                results.add(executor.submit(() -> {
-                    ready.countDown();
-                    start.await();
-                    return tryOpen();
-                }));
-            }
-            ready.await();
-            start.countDown();
-        }
+        var opened = ConcurrentTasks.runAll(Collections.nCopies(8, this::tryOpen));
 
-        int opened = 0;
-        for (var result : results) {
-            if (result.get()) {
-                opened++;
-            }
-        }
-        assertThat(opened).isEqualTo(1);
+        assertThat(opened).containsOnlyOnce(true);
         assertThat(accountService.findAll(clientId)).hasSize(3);
     }
 

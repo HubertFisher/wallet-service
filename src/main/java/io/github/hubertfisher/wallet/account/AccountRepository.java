@@ -1,6 +1,7 @@
 package io.github.hubertfisher.wallet.account;
 
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,4 +28,13 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from Account a where a.id = :id and a.clientId = :clientId")
     Optional<Account> findForUpdate(UUID id, UUID clientId);
+
+    /**
+     * Returns the accounts that exist among the given ids and holds row locks on them until the
+     * current transaction ends. Rows are locked in id order, otherwise two opposite transfers
+     * between the same accounts could deadlock.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from Account a where a.id in :ids order by a.id")
+    List<Account> findAllForUpdate(Collection<UUID> ids);
 }

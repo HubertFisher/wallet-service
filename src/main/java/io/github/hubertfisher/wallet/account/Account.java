@@ -1,5 +1,7 @@
 package io.github.hubertfisher.wallet.account;
 
+import io.github.hubertfisher.wallet.common.error.ApiException;
+import io.github.hubertfisher.wallet.common.error.ErrorCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -52,6 +54,18 @@ public class Account {
 
     public void deposit(BigDecimal amount) {
         balance = balance.add(amount);
+    }
+
+    /**
+     * Withdraws the amount from the balance.
+     *
+     * @throws ApiException with {@link ErrorCode#INSUFFICIENT_FUNDS} if the balance is lower than the amount
+     */
+    public void withdraw(BigDecimal amount) {
+        if (balance.compareTo(amount) < 0) {
+            throw new ApiException(ErrorCode.INSUFFICIENT_FUNDS);
+        }
+        balance = balance.subtract(amount);
     }
 
     public UUID getId() {
