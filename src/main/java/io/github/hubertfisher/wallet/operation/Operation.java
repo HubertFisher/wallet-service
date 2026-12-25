@@ -67,6 +67,11 @@ public class Operation {
         return new Operation(clientId, idempotencyKey, OperationType.DEPOSIT, null, toAccountId, amount);
     }
 
+    public static Operation transfer(
+            UUID clientId, String idempotencyKey, UUID fromAccountId, UUID toAccountId, BigDecimal amount) {
+        return new Operation(clientId, idempotencyKey, OperationType.TRANSFER, fromAccountId, toAccountId, amount);
+    }
+
     public UUID getId() {
         return id;
     }

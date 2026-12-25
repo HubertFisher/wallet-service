@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import io.github.hubertfisher.wallet.ConcurrentTasks;
 import io.github.hubertfisher.wallet.PostgresTestConfiguration;
 import io.github.hubertfisher.wallet.account.AccountService;
 import io.github.hubertfisher.wallet.account.AccountStatus;
@@ -15,9 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.concurrent.Callable;
 import java.util.function.IntFunction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -218,27 +217,14 @@ class DepositApiTests {
     }
 
     private Set<UUID> depositConcurrently(IntFunction<String> idempotencyKeys) throws Exception {
-        var ready = new CountDownLatch(CONCURRENT_REQUESTS);
-        var start = new CountDownLatch(1);
-        List<Future<Operation>> results = new ArrayList<>();
-        try (var executor = Executors.newFixedThreadPool(CONCURRENT_REQUESTS)) {
-            for (int i = 0; i < CONCURRENT_REQUESTS; i++) {
-                var idempotencyKey = idempotencyKeys.apply(i);
-                results.add(executor.submit(() -> {
-                    ready.countDown();
-                    start.await();
-                    return depositService.deposit(clientId, accountId, idempotencyKey, new BigDecimal("5000.00"));
-                }));
-            }
-            ready.await();
-            start.countDown();
+        List<Callable<UUID>> tasks = new ArrayList<>();
+        for (int i = 0; i < CONCURRENT_REQUESTS; i++) {
+            var idempotencyKey = idempotencyKeys.apply(i);
+            tasks.add(() -> depositService
+                    .deposit(clientId, accountId, idempotencyKey, new BigDecimal("5000.00"))
+                    .getId());
         }
-
-        Set<UUID> operationIds = new HashSet<>();
-        for (var result : results) {
-            operationIds.add(result.get().getId());
-        }
-        return operationIds;
+        return new HashSet<>(ConcurrentTasks.runAll(tasks));
     }
 
     private void setAccountStatus(AccountStatus status) {
