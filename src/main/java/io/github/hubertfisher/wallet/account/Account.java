@@ -34,7 +34,7 @@ public class Account {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
-    /** Нужен JPA. */
+    /** Required by JPA. */
     protected Account() {
     }
 
@@ -42,7 +42,7 @@ public class Account {
         this.clientId = clientId;
         this.balance = new BigDecimal("0.00");
         this.status = AccountStatus.ACTIVE;
-        // PostgreSQL хранит микросекунды: без округления ответ на создание отличался бы от следующего чтения
+        // Matches the microsecond precision of PostgreSQL timestamps
         this.createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 

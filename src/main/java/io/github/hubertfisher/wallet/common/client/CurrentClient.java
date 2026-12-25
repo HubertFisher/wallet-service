@@ -6,7 +6,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Подставляет в параметр контроллера типа {@code UUID} идентификатор текущего клиента. */
+/** Binds the current client id to a controller parameter of type {@link java.util.UUID}. */
 @Documented
 @Target(ElementType.PARAMETER)
 @Retention(RetentionPolicy.RUNTIME)

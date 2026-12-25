@@ -2,13 +2,12 @@ spring:
   application:
     name: wallet-service
   datasource:
-    # Значения по умолчанию совпадают с compose.yaml
+    # Defaults match compose.yaml
     url: ${DB_URL:jdbc:postgresql://localhost:5433/wallet}
     username: ${DB_USERNAME:wallet}
     password: ${DB_PASSWORD:wallet}
   jpa:
-    # Схему меняет только Flyway, Hibernate лишь сверяет с ней сущности
     hibernate:
+      # The schema is managed by Flyway
       ddl-auto: validate
-    # Запросы к базе только внутри транзакций сервисов
     open-in-view: false

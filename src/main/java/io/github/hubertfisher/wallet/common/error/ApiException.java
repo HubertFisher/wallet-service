@@ -1,6 +1,6 @@
 package io.github.hubertfisher.wallet.common.error;
 
-/** Ожидаемая ошибка, о которой нужно сообщить клиенту. */
+/** Signals an expected failure that is reported to the client with the given {@link ErrorCode}. */
 public class ApiException extends RuntimeException {
 
     private final ErrorCode code;

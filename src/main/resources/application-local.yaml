@@ -1,4 +1,3 @@
-# Показывает SQL, который генерирует Hibernate
 logging:
   level:
     org.hibernate.SQL: debug

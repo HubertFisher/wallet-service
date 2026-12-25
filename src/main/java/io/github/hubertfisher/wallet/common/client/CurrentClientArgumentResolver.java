@@ -9,7 +9,12 @@ import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
-/** Временная замена аутентификации: доверяет заголовку. Перед реальным использованием нужен JWT. */
+/**
+ * Resolves {@link CurrentClient} parameters from the {@code X-Client-Id} header.
+ *
+ * <p>The header is trusted as is, so this is suitable for local development only and must be
+ * replaced with real authentication before deployment.
+ */
 class CurrentClientArgumentResolver implements HandlerMethodArgumentResolver {
 
     private static final String HEADER = "X-Client-Id";

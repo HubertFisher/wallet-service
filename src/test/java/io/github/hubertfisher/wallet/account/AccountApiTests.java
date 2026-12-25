@@ -23,7 +23,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Каждый тест берёт нового клиента, поэтому данные тестов не пересекаются. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(PostgresTestConfiguration.class)
@@ -37,6 +36,7 @@ class AccountApiTests {
     @Autowired
     private AccountService accountService;
 
+    // A unique client per test isolates data in the shared database
     private final UUID clientId = UUID.randomUUID();
 
     @Test

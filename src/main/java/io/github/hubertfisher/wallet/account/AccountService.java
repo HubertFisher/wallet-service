@@ -18,9 +18,15 @@ public class AccountService {
         this.accounts = accounts;
     }
 
+    /**
+     * Opens a new account for the client.
+     *
+     * @throws ApiException with {@link ErrorCode#ACCOUNT_LIMIT_REACHED} if the client already has
+     *     the maximum number of accounts
+     */
     @Transactional
     public Account open(UUID clientId) {
-        // Сначала блокировка, потом подсчёт: иначе два запроса увидят по 2 счёта и создадут третий и четвёртый
+        // The lock must precede the count, otherwise concurrent requests could exceed the limit
         accounts.lockAccountOpening(clientId.toString());
         if (accounts.countByClientId(clientId) >= MAX_ACCOUNTS_PER_CLIENT) {
             throw new ApiException(ErrorCode.ACCOUNT_LIMIT_REACHED);
@@ -33,7 +39,12 @@ public class AccountService {
         return accounts.findAllByClientIdOrderByCreatedAtAscIdAsc(clientId);
     }
 
-    /** Чужой счёт неотличим от несуществующего (ERR-6). */
+    /**
+     * Returns the client's account.
+     *
+     * @throws ApiException with {@link ErrorCode#ACCOUNT_NOT_FOUND} if the account does not exist
+     *     or belongs to another client; the two cases are deliberately indistinguishable
+     */
     @Transactional(readOnly = true)
     public Account get(UUID accountId, UUID clientId) {
         return accounts.findByIdAndClientId(accountId, clientId)
